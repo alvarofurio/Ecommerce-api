@@ -1,118 +1,144 @@
+<div align="center">
+
 # 🛒 E-Commerce RESTful API
 
-![Python](https://img.shields.io/badge/Python-3.12+-blue.svg?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg?logo=fastapi&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0+-red.svg?logo=sqlalchemy&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1.svg?logo=mysql&logoColor=white)
-![Pytest](https://img.shields.io/badge/Pytest-Passing-brightgreen.svg?logo=pytest&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
+**A production-ready backend for modern e-commerce platforms, built with Clean Architecture, FastAPI, and SQLAlchemy.**
 
-## 📌 Descripción General & Motivación
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-Authentication-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-Motor backend robusto y escalable diseñado para plataformas de comercio electrónico. Construido bajo los principios de **Clean Architecture**, este sistema garantiza alta cohesión y bajo acoplamiento, aislando las reglas de negocio de los detalles de infraestructura. Proporciona una solución íntegra para la gestión de identidad, catálogo de productos, persistencia de carritos de compra y procesamiento transaccional de pedidos.
+</div>
 
-## 🚀 Características Principales
+> **A scalable RESTful API for e-commerce applications featuring JWT authentication, role-based access control (RBAC), persistent shopping carts, atomic checkout, and concurrency-safe inventory management. Built following Clean Architecture principles to maximize maintainability, modularity, and testability.**
 
-*   **Autenticación y Autorización (RBAC):** Flujo de tokens asimétricos JWT (*stateless*) y control de acceso basado en roles (Administrador/Usuario). Hasheo criptográfico mediante algoritmo iterativo `Bcrypt`.
-*   **Gestión de Catálogo Protegida:** Operaciones CRUD sobre productos y categorías restringidas perimetralmente mediante inyección de dependencias a usuarios administradores.
-*   **Carrito de Compras Persistente:** Mantenimiento transaccional del estado de compra en base de datos. Soporta acumulación de stock y eliminación granular (Time Complexity $O(1)$ en búsquedas indexadas por Foreign Key).
-*   **Checkout Atómico (ACID):** Conversión de carrito a pedido consolidado con cálculo matemático de importes en tiempo de ejecución. 
-*   **Concurrencia Segura:** Implementación de bloqueo pesimista (*Pessimistic Locking*) a nivel de fila en InnoDB para evitar condiciones de carrera durante actualizaciones de inventario críticas.
+## ✨ Highlights
+
+- Clean Architecture with clear separation of concerns.
+- JWT-based authentication with Role-Based Access Control (RBAC).
+- Secure password hashing using the `Bcrypt` algorithm.
+- Persistent shopping cart with transactional consistency.
+- Interactive API documentation with Swagger UI.
+- Automated integration testing with Pytest and HTTPX.
 
 ---
 
-## 🏗️ Arquitectura e Informe Técnico
+## 📖 Overview
 
-El diseño del sistema se fundamenta en un patrón multicapa orientado a microservicios monolíticos, diseñado para maximizar la mantenibilidad del código y la inyección de dependencias (DI).
+This project is a robust and scalable backend engine designed for modern e-commerce platforms. Following the principles of **Clean Architecture**, it separates business logic from infrastructure concerns, resulting in a highly maintainable, modular, and testable codebase.
 
-> **💡 Nota Arquitectónica:** FastAPI orquesta el ciclo de vida del *request*, inyectando dinámicamente conexiones de base de datos seguras por subproceso (Thread-safe) que se liberan automáticamente, previniendo fugas de memoria.
+The API provides a complete solution for user authentication, product catalog management, persistent shopping carts, and transactional order processing while ensuring data integrity and safe concurrent operations.
 
-### Estructura de Capas
+---
 
-| Capa | Directorio | Descripción Técnica |
+## 🚀 Features
+
+- **Authentication & Authorization (RBAC):** Stateless JWT authentication with role-based access control for administrators and customers. Passwords are securely hashed using the iterative `Bcrypt` algorithm.
+- **Protected Catalog Management:** CRUD operations for products and categories restricted to administrator accounts through FastAPI dependency injection.
+- **Persistent Shopping Cart:** Transactional cart persistence with support for quantity accumulation and granular item removal (constant-time lookups using indexed foreign keys).
+- **Atomic Checkout (ACID):** Converts shopping carts into consolidated orders while calculating totals dynamically within a single transaction.
+- **Concurrency Safety:** Uses row-level **Pessimistic Locking** in InnoDB to prevent race conditions during critical inventory updates.
+
+---
+
+## 🏗️ Architecture
+
+The project follows a layered architecture inspired by **Clean Architecture**, designed to maximize maintainability, testability, and dependency injection (DI).
+
+> **💡 Architectural Note:** FastAPI orchestrates the request lifecycle, injecting thread-safe database sessions that are automatically released after each request, preventing resource leaks.
+
+### Layer Structure
+
+| Layer | Directory | Technical Description |
 | :--- | :--- | :--- |
-| **Dominio** | `models/` | Entidades de BD mapeadas vía SQLAlchemy (ORM). Totalmente agnósticas al contexto HTTP. |
-| **Validación (DTOs)** | `schemas/` | Contratos I/O definidos mediante Pydantic para deserialización estricta. |
-| **Acceso a Datos** | `crud/` | Patrón *Repository*. Encapsulación de consultas SQL y lógicas transaccionales. |
-| **Transporte** | `api/v1/` | Enrutamiento HTTP de FastAPI. Interceptan peticiones y resuelven *status codes*. |
-| **Transversal** | `core/`, `deps/` | Inyección de dependencias, criptografía, autenticación y gestión de entorno. |
-| **Infraestructura** | `db/` | Configuración del *Engine* ASGI y el manejador de sesiones. |
+| **Domain** | `models/` | Database entities mapped through SQLAlchemy ORM, independent of the HTTP layer. |
+| **Validation (DTOs)** | `schemas/` | Pydantic models defining request and response contracts with strict validation. |
+| **Data Access** | `crud/` | Repository layer encapsulating SQL queries and transactional business logic. |
+| **Transport** | `api/v1/` | FastAPI routing layer responsible for request handling and HTTP responses. |
+| **Cross-Cutting** | `core/`, `deps/` | Dependency injection, authentication, cryptography, and environment configuration. |
+| **Infrastructure** | `db/` | Database engine configuration and session management. |
 
-### Diagrama de Modelado Lógico (ER)
+### Entity Relationship Diagram
 
 ```text
 +-------------------+       +-------------------+       +-------------------+
-|       USERS       | 1   1 |      CARRITOS     | 1   N |   ITEMS_CARRITO   |
+|       USERS       | 1   1 |      CARTS        | 1   N |    CART_ITEMS     |
 |-------------------|-------|-------------------|-------|-------------------|
 | PK  id            |       | PK  id            |       | PK  id            |
-|     nombre        |       | FK  usuario_id    |       | FK  carrito_id    |
-|     email (UQ)    |       +-------------------+       | FK  producto_id   |
-|     password      |                                   |     cantidad      |
-|     es_admin      |                                   +-------------------+
+|     name          |       | FK  user_id       |       | FK  cart_id       |
+|     email (UQ)    |       +-------------------+       | FK  product_id    |
+|     password      |                                   |     quantity      |
+|     is_admin      |                                   +-------------------+
 +-------------------+                                             | N
           | 1                                                     |
           |                                                       | 1
           | N                                           +-------------------+
 +-------------------+       +-------------------+       |      PRODUCTS     |
-|     PEDIDOS       | 1   N | DETALLES_PEDIDO   | N   1 |-------------------|
+|      ORDERS       | 1   N |   ORDER_DETAILS   | N   1 |-------------------|
 |-------------------|-------|-------------------|-------| PK  id            |
-| FK  usuario_id    |       | PK  id            |       |     name          |
-|     fecha         |       | FK  pedido_id     |       |     price         |
-|     total         |       | FK  producto_id   |       |     stock         |
-+-------------------+       |     cantidad      |       | FK  category_id   |
+| FK  user_id       |       | PK  id            |       |     name          |
+|     date          |       | FK  order_id      |       |     price         |
+|     total         |       | FK  product_id    |       |     stock         |
++-------------------+       |     quantity      |       | FK  category_id   |
                             |     subtotal      |       +-------------------+
                             +-------------------+
+```
 
+## 🛠️ Technology Stack
 
-
-## 🛠️ Stack Tecnológico & Dependencias
-
-| Tecnología | Rol en el Sistema |
+| Technology | Role |
 | :--- | :--- |
-| **FastAPI** | Framework asíncrono para enrutamiento y serialización. |
-| **SQLAlchemy 2.0** | ORM principal para la persistencia relacional. |
-| **Pydantic (Settings)** | Validación de esquemas y gestión determinista del `.env`. |
-| **PyMySQL** | Driver conector de base de datos MySQL. |
-| **Passlib & python-jose** | Criptografía adaptativa y firma de tokens JWT. |
-| **Pytest & HTTPX** | Suite de QA automatizada para aserciones de integración. |
+| **FastAPI** | Asynchronous web framework for routing, dependency injection, and serialization. |
+| **SQLAlchemy 2.0** | ORM for relational database persistence. |
+| **Pydantic (Settings)** | Data validation and deterministic environment configuration. |
+| **PyMySQL** | MySQL database driver. |
+| **Passlib & python-jose** | Password hashing and JWT token generation. |
+| **Pytest & HTTPX** | Automated integration testing framework. |
 
 
-## 💻 Instalación y Configuración
+## 💻 Installation & Configuration
 
-**1. Clonar el repositorio**
+**1. Clone the repository**
 ```bash
-git clone [https://github.com/tu-usuario/ecommerce-api.git](https://github.com/tu-usuario/ecommerce-api.git)
+git clone https://github.com/your-username/ecommerce-api.git
 cd ecommerce-api
 ```
 
-**2. Crear y activar el entorno virtual**
+**2. Create and activate the virtual environment**
 ```bash
 python -m venv venv
-# En Windows:
+# On Windows:
 venv\Scripts\activate
-# En Linux/macOS:
+# On Linux/macOS:
 source venv/bin/activate
 ```
 
-**3. Instalar dependencias**
+**3. Install the dependencies**
 ```bash
 pip install -r requirements.txt
 ```
 
-**4. Configuración del Entorno (.env)**
-Crea un archivo *.env* en el directorio raíz. Utiliza este esquema:
+**4. Environment Configuration (.env)**
+
+Create a *.env* file in the project's root directory using the following template:
+
 ```bash
-SECRET_KEY=tu_clave_super_secreta_aqui_generada_criptograficamente
+SECRET_KEY=your_cryptographically_generated_super_secret_key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
-DATABASE_URL=mysql+pymysql://usuario:password@localhost:3306/ecommerce_db
+DATABASE_URL=mysql+pymysql://username:password@localhost:3306/ecommerce_db
 ```
 
-**5. Inicialización y Ejecución**
-La base de datos y las tablas se generan dinámicamente mediante el evento de ciclo de vida (*lifespan*) al arrancar.
+**5. Initialization & Execution**
+
+The database and its tables are created dynamically during application startup through the FastAPI *lifespan* event.
 
 ```bash
 uvicorn main:app --reload
 ```
 
-La documentación interactiva de Swagger UI estará disponible en *http://127.0.0.1:8000/docs*
+The interactive Swagger UI documentation will be available at *http://127.0.0.1:8000/docs*
