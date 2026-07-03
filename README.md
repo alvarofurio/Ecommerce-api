@@ -104,8 +104,8 @@ The project follows a layered architecture inspired by **Clean Architecture**, d
 
 **1. Clone the repository**
 ```bash
-git clone https://github.com/your-username/ecommerce-api.git
-cd ecommerce-api
+git clone https://github.com/alvarofurio/Fastapi-ecommerce-api.git
+cd Fastapi-ecommerce-api
 ```
 
 **2. Create and activate the virtual environment**
