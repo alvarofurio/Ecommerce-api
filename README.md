@@ -48,66 +48,55 @@ The codebase is organized following a layered architecture, separating HTTP rout
 
 ## 🏗️ Architecture
 
-The project follows a layered architecture inspired by **Clean Architecture**, designed to maximize maintainability, testability, and dependency injection (DI).
-
-> **💡 Architectural Note:** Every request receives its own SQLAlchemy session through FastAPI's dependency injection system. The session is automatically committed or rolled back and released once the request finishes.
-
-### Layer Structure
-
-| Layer | Directory | Technical Description |
-| :--- | :--- | :--- |
-| **Domain** | `models/` | Database entities mapped through SQLAlchemy ORM, independent of the HTTP layer. |
-| **Validation (DTOs)** | `schemas/` | Pydantic models defining request and response contracts with strict validation. |
-| **Data Access** | `crud/` | Repository layer encapsulating SQL queries and transactional business logic. |
-| **Transport** | `api/v1/` | FastAPI routing layer responsible for request handling and HTTP responses. |
-| **Cross-Cutting** | `core/`, `deps/` | Dependency injection, authentication, cryptography, and environment configuration. |
-| **Infrastructure** | `db/` | Database engine configuration and session management. |
-## 🏗️ Architecture
-
-The project follows a **layered architecture inspired by Clean Architecture**, separating HTTP handling, validation, persistence and infrastructure concerns into independent modules. Each layer has a single responsibility, making the codebase easier to understand, test and extend.
-
+The project follows a **layered architecture inspired by Clean Architecture**, separating HTTP handling, validation, persistence and infrastructure concerns into independent modules.
 ### Request Lifecycle
 
 Every incoming request follows the same execution flow:
 
 ```text
-HTTP Request
-      │
-      ▼
-api/v1/
-(FastAPI endpoints)
-      │
-      ▼
-deps/
-(Authentication & DB session)
-      │
-      ▼
-crud/
-(Database operations)
-      │
-      ▼
-models/
-(SQLAlchemy ORM)
-      │
-      ▼
-MySQL
+                 HTTP Request
+                      │
+                      ▼
+        ┌─────────────────────────┐
+        │        api/v1/          │
+        │  Endpoints & Validation │
+        └──────────┬──────────────┘
+                   │
+                   ▼
+        ┌─────────────────────────┐
+        │       deps/, core/      │
+        │ Auth • Permissions • DB │
+        └──────────┬──────────────┘
+                   │
+                   ▼
+        ┌─────────────────────────┐
+        │        crud/            │
+        │ Business Operations     │
+        └──────────┬──────────────┘
+                   │
+                   ▼
+        ┌─────────────────────────┐
+        │      models/            │
+        │     SQLAlchemy ORM      │
+        └──────────┬──────────────┘
+                   │
+                   ▼
+        ┌─────────────────────────┐
+        │        MySQL            │
+        └─────────────────────────┘
 ```
-
-FastAPI injects a dedicated SQLAlchemy session into each request through dependency injection. The session is automatically released once the request finishes, ensuring proper resource management without exposing database lifecycle logic to the routing layer.
 
 ### Layer Structure
 
 | Layer | Directory | Responsibility |
 | :--- | :--- | :--- |
 | **API** | `api/v1/` | Defines HTTP endpoints, validates incoming requests and returns HTTP responses. Business logic is delegated to lower layers. |
-| **Schemas** | `schemas/` | Pydantic models used to validate request bodies and serialize API responses. |
-| **CRUD** | `crud/` | Encapsulates all database operations using SQLAlchemy, keeping queries separate from the routing layer. |
+| **Validation** | `schemas/` | Pydantic models used to validate request/response bodies and serialize API responses. |
+| **CRUD** | `crud/` | Encapsulates all business and database operations using SQLAlchemy. |
 | **Models** | `models/` | SQLAlchemy ORM models representing the application's relational database schema. |
 | **Dependencies** | `deps/` | Shared FastAPI dependencies, including authentication, authorization and database session injection. |
 | **Core** | `core/` | Security utilities, JWT handling, password hashing and application configuration. |
 | **Database** | `db/` | Database engine initialization and SQLAlchemy session management. |
-
-This separation keeps HTTP concerns independent from persistence, allowing each layer to evolve without affecting the others.
 
 ### Entity Relationship Diagram
 
