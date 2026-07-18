@@ -13,7 +13,7 @@
 
 </div>
 
-> **A scalable RESTful API for e-commerce applications featuring JWT authentication, role-based access control (RBAC), persistent shopping carts, atomic checkout, and concurrency-safe inventory management. Built following Clean Architecture principles to maximize maintainability, modularity, and testability.**
+> **This project implements the backend of a small e-commerce platform using FastAPI and SQLAlchemy. It provides the complete purchase flow, including user authentication, product and category management, persistent shopping carts and order creation. The API also handles stock updates atomically during checkout to ensure data consistency under concurrent requests. The codebase is organized following a layered architecture, separating HTTP routing, business logic and database access to keep each component focused on a single responsibility.**
 
 ## ✨ Highlights
 
@@ -24,25 +24,12 @@
 - Interactive API documentation with Swagger UI.
 - Automated integration testing with Pytest and HTTPX.
 
----
-
-## 📖 Overview
-
-This project implements the backend of a small e-commerce platform using FastAPI and SQLAlchemy.
-
-It provides the complete purchase flow, including user authentication, product and category management, persistent shopping carts and order creation. The API also handles stock updates atomically during checkout to ensure data consistency under concurrent requests.
-
-The codebase is organized following a layered architecture, separating HTTP routing, business logic and database access to keep each component focused on a single responsibility.
-
----
-
 ## 🚀 Features
 
-- **Authentication & Authorization (RBAC):** Stateless JWT authentication with role-based access control for administrators and customers. Passwords are securely hashed using the iterative `Bcrypt` algorithm.
-- **Protected Catalog Management:** CRUD operations for products and categories restricted to administrator accounts through FastAPI dependency injection.
-- **Persistent Shopping Cart:** Transactional cart persistence with support for quantity accumulation and granular item removal (constant-time lookups using indexed foreign keys).
-- **Atomic Checkout (ACID):** Converts shopping carts into consolidated orders while calculating totals dynamically within a single transaction.
-- **Concurrency Safety:** Uses row-level **Pessimistic Locking** in InnoDB to prevent race conditions during critical inventory updates.
+- **JWT Authentication & Role-Based Authorization:** Users authenticate using JWT bearer tokens. Administrator accounts can manage products and categories, while customers can browse the catalog, manage their shopping cart and place orders.
+- **Product & Category Management:** CRUD operations for products and categories. Administrative endpoints are protected through FastAPI dependency injection, preventing unauthorized access before reaching the database layer.
+- **Persistent Shopping Cart:** Transactional cart persistence with support for quantity accumulation and granular item remova
+- **Concurrency-Safe Inventory:** Stock updates are protected using InnoDB row-level pessimistic locking (`SELECT ... FOR UPDATE`), preventing multiple concurrent purchases from reserving the same inventory.
 
 ---
 
