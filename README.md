@@ -2,7 +2,7 @@
 
 # 🛒 E-Commerce RESTful API
 
-**A production-ready backend for modern e-commerce platforms, built with Clean Architecture, FastAPI, and SQLAlchemy.**
+**A RESTful e-commerce backend built with FastAPI, SQLAlchemy and MySQL, featuring JWT authentication, persistent shopping carts and transactional order processing.**
 
 ![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
@@ -17,7 +17,7 @@
 
 ## ✨ Highlights
 
-- Clean Architecture with clear separation of concerns.
+- Layered architecture separating routing, business logic and persistence.
 - JWT-based authentication with Role-Based Access Control (RBAC).
 - Secure password hashing using the `Bcrypt` algorithm.
 - Persistent shopping cart with transactional consistency.
@@ -28,9 +28,11 @@
 
 ## 📖 Overview
 
-This project is a robust and scalable backend engine designed for modern e-commerce platforms. Following the principles of **Clean Architecture**, it separates business logic from infrastructure concerns, resulting in a highly maintainable, modular, and testable codebase.
+This project implements the backend of a small e-commerce platform using FastAPI and SQLAlchemy.
 
-The API provides a complete solution for user authentication, product catalog management, persistent shopping carts, and transactional order processing while ensuring data integrity and safe concurrent operations.
+It provides the complete purchase flow, including user authentication, product and category management, persistent shopping carts and order creation. The API also handles stock updates atomically during checkout to ensure data consistency under concurrent requests.
+
+The codebase is organized following a layered architecture, separating HTTP routing, business logic and database access to keep each component focused on a single responsibility.
 
 ---
 
@@ -48,7 +50,7 @@ The API provides a complete solution for user authentication, product catalog ma
 
 The project follows a layered architecture inspired by **Clean Architecture**, designed to maximize maintainability, testability, and dependency injection (DI).
 
-> **💡 Architectural Note:** FastAPI orchestrates the request lifecycle, injecting thread-safe database sessions that are automatically released after each request, preventing resource leaks.
+> **💡 Architectural Note:** Every request receives its own SQLAlchemy session through FastAPI's dependency injection system. The session is automatically committed or rolled back and released once the request finishes.
 
 ### Layer Structure
 
@@ -60,6 +62,52 @@ The project follows a layered architecture inspired by **Clean Architecture**, d
 | **Transport** | `api/v1/` | FastAPI routing layer responsible for request handling and HTTP responses. |
 | **Cross-Cutting** | `core/`, `deps/` | Dependency injection, authentication, cryptography, and environment configuration. |
 | **Infrastructure** | `db/` | Database engine configuration and session management. |
+## 🏗️ Architecture
+
+The project follows a **layered architecture inspired by Clean Architecture**, separating HTTP handling, validation, persistence and infrastructure concerns into independent modules. Each layer has a single responsibility, making the codebase easier to understand, test and extend.
+
+### Request Lifecycle
+
+Every incoming request follows the same execution flow:
+
+```text
+HTTP Request
+      │
+      ▼
+api/v1/
+(FastAPI endpoints)
+      │
+      ▼
+deps/
+(Authentication & DB session)
+      │
+      ▼
+crud/
+(Database operations)
+      │
+      ▼
+models/
+(SQLAlchemy ORM)
+      │
+      ▼
+MySQL
+```
+
+FastAPI injects a dedicated SQLAlchemy session into each request through dependency injection. The session is automatically released once the request finishes, ensuring proper resource management without exposing database lifecycle logic to the routing layer.
+
+### Layer Structure
+
+| Layer | Directory | Responsibility |
+| :--- | :--- | :--- |
+| **API** | `api/v1/` | Defines HTTP endpoints, validates incoming requests and returns HTTP responses. Business logic is delegated to lower layers. |
+| **Schemas** | `schemas/` | Pydantic models used to validate request bodies and serialize API responses. |
+| **CRUD** | `crud/` | Encapsulates all database operations using SQLAlchemy, keeping queries separate from the routing layer. |
+| **Models** | `models/` | SQLAlchemy ORM models representing the application's relational database schema. |
+| **Dependencies** | `deps/` | Shared FastAPI dependencies, including authentication, authorization and database session injection. |
+| **Core** | `core/` | Security utilities, JWT handling, password hashing and application configuration. |
+| **Database** | `db/` | Database engine initialization and SQLAlchemy session management. |
+
+This separation keeps HTTP concerns independent from persistence, allowing each layer to evolve without affecting the others.
 
 ### Entity Relationship Diagram
 
